@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tatvamasi Labs | Resource Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f2f8;color:#1a1d23;min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#f0f2f8}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+
+.card{background:#fff;border-radius:16px;border:1px solid #e4e8f0;box-shadow:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.03)}
+.card-sm{background:#fff;border-radius:12px;border:1px solid #e4e8f0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+
+.btn{cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:5px;border:none;font-weight:600;line-height:1;white-space:nowrap}
+.btn-primary{background:#4f46e5;color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;box-shadow:0 2px 8px rgba(79,70,229,.2)}
+.btn-primary:hover{background:#4338ca;transform:translateY(-1px);box-shadow:0 4px 14px rgba(79,70,229,.3)}
+.btn-ghost{background:transparent;color:#6b7280;border:1.5px solid #e4e8f0;border-radius:8px;padding:5px 10px;font-size:12px}
+.btn-ghost:hover{background:#f4f6fb;color:#374151}
+.btn-red{background:#fff1f2;color:#dc2626;border:1.5px solid #fecaca;border-radius:8px;padding:5px 10px;font-size:12px}
+.btn-red:hover{background:#fee2e2}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:7px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:6px}
+
+.field{width:100%;background:#f7f8fc;border:1.5px solid #e4e8f0;border-radius:10px;padding:8px 12px;font-size:13px;font-family:'Inter',sans-serif;color:#1a1d23;outline:none;transition:border-color .15s}
+.field:focus{border-color:#4f46e5;background:#fff}
+select.field{cursor:pointer}
+.field-sm{padding:5px 9px;font-size:12px;border-radius:8px}
+
+input[type=range]{-webkit-appearance:none;width:100%;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-track{height:6px;background:#e4e8f0;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:#4f46e5;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 5px rgba(79,70,229,.35);margin-top:-6px}
+
+.bar-track{height:12px;background:#eef0f7;border-radius:100px;overflow:visible;position:relative;cursor:pointer;transition:height .15s}
+.bar-track:hover{height:14px}
+.bar-fill{height:100%;border-radius:100px;transition:width .35s cubic-bezier(.4,0,.2,1)}
+.ghost-bar{position:absolute;top:0;height:100%;border-radius:0 100px 100px 0;background:repeating-linear-gradient(45deg,rgba(245,158,11,.4) 0,rgba(245,158,11,.4) 3px,rgba(245,158,11,.08) 3px,rgba(245,158,11,.08) 7px);border-right:2.5px solid rgba(245,158,11,.9);transition:left .35s,width .35s;pointer-events:none}
+
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:600;white-space:nowrap}
+
+.overlay{position:fixed;inset:0;z-index:300;background:rgba(10,12,20,.45);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:520px;box-shadow:0 24px 64px rgba(0,0,0,.16);max-height:94vh;overflow-y:auto;animation:modalIn .2s ease}
+.modal-lg{max-width:640px}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+
+.inline-popup{position:fixed;z-index:500;background:#fff;border-radius:14px;border:1px solid #e4e8f0;box-shadow:0 8px 32px rgba(0,0,0,.14);padding:16px 18px;width:232px;animation:popIn .15s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+
+.avatar{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:'Plus Jakarta Sans';flex-shrink:0}
+.avatar-sm{width:26px;height:26px;border-radius:7px;font-size:10px;font-weight:700;font-family:'Plus Jakarta Sans';flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+.tab{padding:7px 13px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:#6b7280;font-family:'Inter';transition:all .15s;white-space:nowrap}
+.tab.on{background:#fff;color:#4f46e5;box-shadow:0 1px 4px rgba(0,0,0,.09);font-weight:700}
+
+.color-swatch{width:24px;height:24px;border-radius:7px;cursor:pointer;border:2.5px solid transparent;transition:all .15s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.color-swatch.sel{border-color:#1a1d23;transform:scale(1.12)}
+
+.drag-handle{cursor:grab;color:#d1d5db;font-size:14px;padding:0 2px;user-select:none}
+.drag-handle:active{cursor:grabbing}
+
+.list-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;transition:background .12s}
+.list-row:hover{background:#f7f8fc}
+.list-row .row-actions{opacity:0;transition:opacity .12s}
+.list-row:hover .row-actions{opacity:1}
+
+/* person picker */
+.person-chip{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 6px;border-radius:20px;border:1.5px solid #e4e8f0;background:#f7f8fc;cursor:pointer;transition:all .12s;font-size:12px;font-weight:500;color:#374151;user-select:none}
+.person-chip:hover{border-color:#a5b4fc;background:#eef2ff}
+.person-chip.selected{border-color:#4f46e5;background:#eef2ff;color:#4f46e5}
+.person-chip.selected .chip-check{opacity:1}
+.chip-check{opacity:0;transition:opacity .12s;font-size:10px}
+
+/* select mode toggle */
+.mode-pill{display:flex;background:#f0f2f8;border-radius:8px;padding:3px;gap:2px}
+.mode-btn{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#6b7280;font-family:'Inter';transition:all .12s}
+.mode-btn.on{background:#fff;color:#4f46e5;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* save indicator */
+.save-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:4px}
+
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fadein{animation:fadein .22s ease}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse-dot 2s infinite}
+.screenshot .hide{display:none!important}
+.divider{height:1px;background:#f0f2f8;margin:12px 0}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1d23;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;font-weight:500;z-index:9999;pointer-events:none;animation:toastIn .2s ease;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo,useRef,useEffect,useCallback} = React;
+
+/* ─── PALETTE ─────────────────────────────────────────────── */
+const PALETTE=[
+  {bg:'#eef2ff',tx:'#4f46e5',dot:'#818cf8'},
+  {bg:'#f0fdf4',tx:'#16a34a',dot:'#4ade80'},
+  {bg:'#fff7ed',tx:'#c2410c',dot:'#fb923c'},
+  {bg:'#fdf4ff',tx:'#9333ea',dot:'#c084fc'},
+  {bg:'#fff1f2',tx:'#e11d48',dot:'#fb7185'},
+  {bg:'#f0f9ff',tx:'#0284c7',dot:'#38bdf8'},
+  {bg:'#fefce8',tx:'#ca8a04',dot:'#fbbf24'},
+  {bg:'#f0fdfa',tx:'#0d9488',dot:'#2dd4bf'},
+  {bg:'#fdf2f8',tx:'#be185d',dot:'#f472b6'},
+  {bg:'#f9fafb',tx:'#374151',dot:'#9ca3af'},
+];
+const LEVELS=['Junior','Mid','Senior','Lead'];
+
+/* ─── DEFAULTS ────────────────────────────────────────────── */
+const DEF_PERIODS=[
+  {id:'p1',label:'Week 1'},
+  {id:'p2',label:'Week 2'},
+  {id:'p3',label:'Week 3'},
+  {id:'p4',label:'Week 4'},
+];
+const DEF_ROLES=[
+  {id:'r1',name:'Project Manager',      paletteIdx:0},
+  {id:'r2',name:'Odoo Developer',       paletteIdx:1},
+  {id:'r3',name:'Functional Consultant',paletteIdx:2},
+];
+const DEF_TEAM=[
+  {id:1,name:'Piyush H',   roleId:'r3',level:'Senior',capacity:40,alloc:[72,78,85,90]},
+  {id:2,name:'Utsav',      roleId:'r1',level:'Lead',  capacity:40,alloc:[80,85,88,82]},
+  {id:3,name:'C B Mishra', roleId:'r1',level:'Senior',capacity:40,alloc:[70,65,72,68]},
+  {id:4,name:'Jagdish',    roleId:'r1',level:'Mid',   capacity:40,alloc:[55,60,65,58]},
+  {id:5,name:'Jasmin',     roleId:'r2',level:'Mid',   capacity:40,alloc:[65,70,80,88]},
+];
+
+let _mid=10,_rid=10,_pid=10;
+
+/* ─── HELPERS ──────────────────────────────────────────────── */
+const mean   = a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length):0;
+const inits  = n=>n.trim().split(/\s+/).filter(Boolean).map(p=>p[0]).join('').toUpperCase().slice(0,2)||'?';
+const clamp  = (v,mn,mx)=>Math.min(mx,Math.max(mn,v));
+const syncA  = (alloc,n,def=60)=>{const a=[...alloc];while(a.length<n)a.push(def);return a.slice(0,n);};
+
+const statusOf=pct=>{
+  if(pct>90) return{label:'Burnout Risk',  tx:'#dc2626',bg:'#fff1f2',bar:'linear-gradient(90deg,#fca5a5,#ef4444)'};
+  if(pct>=60)return{label:'Optimized',     tx:'#16a34a',bg:'#f0fdf4',bar:'linear-gradient(90deg,#86efac,#22c55e)'};
+  return          {label:'Under-utilized', tx:'#6b7280',bg:'#f7f8fc',bar:'linear-gradient(90deg,#cbd5e1,#94a3b8)'};
+};
+
+/* ─── LOCALSTORAGE PERSISTENCE ────────────────────────────── */
+const LS_KEY='tatvamasi_dashboard_v1';
+
+const loadState=()=>{
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){return null;}
+};
+
+const saveState=(state)=>{
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+};
+
+const usePersist=(key,init)=>{
+  const stored=loadState();
+  const [val,setVal]=useState(()=>stored?.[key]??init);
+  return [val,(next)=>{setVal(next);}];
+};
+
+/* ─── ICONS ────────────────────────────────────────────────── */
+const IconPeriods=()=>(
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style={{flexShrink:0}}>
+    <rect x="1" y="2.5" width="12" height="10" rx="2" stroke="currentColor" strokeWidth="1.3"/>
+    <line x1="1" y1="5.5" x2="13" y2="5.5" stroke="currentColor" strokeWidth="1.3"/>
+    <line x1="4" y1="1" x2="4" y2="4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+    <line x1="10" y1="1" x2="10" y2="4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+    <circle cx="4.5" cy="8.5" r=".9" fill="currentColor"/>
+    <circle cx="7" cy="8.5" r=".9" fill="currentColor"/>
+    <circle cx="9.5" cy="8.5" r=".9" fill="currentColor"/>
+    <circle cx="4.5" cy="11" r=".9" fill="currentColor"/>
+    <circle cx="7" cy="11" r=".9" fill="currentColor"/>
+  </svg>
+);
+
+const IconRoles=()=>(
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style={{flexShrink:0}}>
+    <circle cx="5" cy="4.5" r="2.2" stroke="currentColor" strokeWidth="1.3"/>
+    <path d="M1 12c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+    <circle cx="10.5" cy="4.5" r="1.6" stroke="currentColor" strokeWidth="1.2"/>
+    <path d="M8.5 12c0-1.6 1-2.9 2-2.9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+  </svg>
+);
+
+const IconPlus=()=>(
+  <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+    <line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <line x1="1.5" y1="6.5" x2="11.5" y2="6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
+const IconCheck=()=>(
+  <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+    <polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+/* ─── TOAST ────────────────────────────────────────────────── */
+function Toast({msg}){
+  return <div className="toast">{msg}</div>;
+}
+
+/* ─── PERIOD MANAGER ───────────────────────────────────────── */
+function PeriodManagerModal({periods,onUpdate,onClose}){
+  const [list,setList]=useState(periods.map(p=>({...p})));
+  const [editId,setEditId]=useState(null);
+  const [editLabel,setEditLabel]=useState('');
+  const [newLabel,setNewLabel]=useState('');
+  const dragIdx=useRef(null);
+
+  const startEdit=p=>{setEditId(p.id);setEditLabel(p.label);};
+  const saveEdit=()=>{
+    if(editLabel.trim()) setList(l=>l.map(p=>p.id===editId?{...p,label:editLabel.trim()}:p));
+    setEditId(null);
+  };
+  const addPeriod=()=>{
+    if(!newLabel.trim())return;
+    setList(l=>[...l,{id:'p'+(_pid++),label:newLabel.trim()}]);
+    setNewLabel('');
+  };
+  const del=id=>setList(l=>l.filter(p=>p.id!==id));
+  const onDragStart=(e,i)=>{dragIdx.current=i;e.dataTransfer.effectAllowed='move';};
+  const onDragOver=(e,i)=>{
+    e.preventDefault();
+    if(dragIdx.current===null||dragIdx.current===i)return;
+    setList(l=>{const a=[...l];const[item]=a.splice(dragIdx.current,1);a.splice(i,0,item);dragIdx.current=i;return a;});
+  };
+  const onDragEnd=()=>{dragIdx.current=null;};
+
+  const PRESETS={
+    '4 Weeks':  ['Week 1','Week 2','Week 3','Week 4'],
+    '6 Weeks':  ['Week 1','Week 2','Week 3','Week 4','Week 5','Week 6'],
+    'Q1 Months':['January','February','March'],
+    'Q2 Months':['April','May','June'],
+    'Q3 Months':['July','August','September'],
+    'Q4 Months':['October','November','December'],
+    '6 Months': ['Jan','Feb','Mar','Apr','May','Jun'],
+    'Full Year':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  };
+
+  return(
+    <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal modal-lg">
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontSize:18,fontWeight:800,color:'#111827',display:'flex',alignItems:'center',gap:8}}>
+            <div style={{width:32,height:32,background:'#eef2ff',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'#4f46e5'}}><IconPeriods/></div>
+            Manage Time Periods
+          </div>
+          <button className="btn btn-ghost btn-xs" onClick={onClose}>✕</button>
+        </div>
+        <p style={{fontSize:12,color:'#9ca3af',marginBottom:18,marginTop:4}}>Drag to reorder · click to rename · use weeks, months, sprints, or custom labels.</p>
+
+        <div style={{marginBottom:14}}>
+          <div style={{fontSize:11,fontWeight:700,color:'#9ca3af',letterSpacing:'.06em',marginBottom:8}}>QUICK PRESETS</div>
+          <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
+            {Object.entries(PRESETS).map(([lbl,vals])=>(
+              <button key={lbl} className="btn btn-ghost btn-xs" style={{fontSize:11}} onClick={()=>setList(vals.map((l,i)=>({id:'p'+(_pid+i),label:l})))}>
+                {lbl}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="divider"/>
+
+        <div style={{marginBottom:12}}>
+          <div style={{fontSize:11,fontWeight:700,color:'#9ca3af',letterSpacing:'.06em',marginBottom:6}}>PERIODS ({list.length})</div>
+          {list.length===0&&<div style={{fontSize:12,color:'#9ca3af',padding:'10px 0',textAlign:'center'}}>No periods — add one below.</div>}
+          {list.map((p,i)=>(
+            <div key={p.id} className="list-row" draggable
+              onDragStart={e=>onDragStart(e,i)} onDragOver={e=>onDragOver(e,i)} onDragEnd={onDragEnd}
+              style={{borderBottom:'1px solid #f3f4f6'}}>
+              <span className="drag-handle">⠿</span>
+              <span style={{width:20,height:20,background:'#f0f2f8',borderRadius:5,display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:700,color:'#6b7280',flexShrink:0}}>{i+1}</span>
+              {editId===p.id
+                ?<input className="field field-sm" value={editLabel} autoFocus style={{flex:1,maxWidth:200}}
+                  onChange={e=>setEditLabel(e.target.value)}
+                  onKeyDown={e=>{if(e.key==='Enter')saveEdit();if(e.key==='Escape')setEditId(null);}}/>
+                :<span style={{flex:1,fontSize:13,fontWeight:500,color:'#374151'}}>{p.label}</span>
+              }
+              <div className="row-actions" style={{display:'flex',gap:5}}>
+                {editId===p.id
+                  ?<button className="btn btn-primary btn-xs" onClick={saveEdit}><IconCheck/></button>
+                  :<button className="btn btn-ghost btn-xs" onClick={()=>startEdit(p)}>✎</button>
+                }
+                <button className="btn btn-red btn-xs" onClick={()=>del(p.id)}>✕</button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:20}}>
+          <input className="field" value={newLabel} onChange={e=>setNewLabel(e.target.value)}
+            placeholder="e.g. March, Sprint 5, Q2…" style={{flex:1}}
+            onKeyDown={e=>{if(e.key==='Enter')addPeriod();}}/>
+          <button className="btn btn-primary btn-sm" onClick={addPeriod} style={{opacity:newLabel.trim()?1:.4,flexShrink:0}}>
+            <IconPlus/> Add
+          </button>
+        </div>
+
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>{if(list.length)onUpdate(list);}}>Apply Changes</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ROLE MANAGER ─────────────────────────────────────────── */
+function RoleManagerModal({roles,onUpdate,onClose}){
+  const [list,setList]=useState(roles.map(r=>({...r})));
+  const [editing,setEd]=useState(null);
+  const [form,setForm]=useState({name:'',paletteIdx:0});
+
+  const startEdit=r=>{setEd(r.id);setForm({name:r.name,paletteIdx:r.paletteIdx});};
+  const startNew=()=>{
+    const used=new Set(list.map(r=>r.paletteIdx));
+    const free=PALETTE.findIndex((_,i)=>!used.has(i));
+    setEd('new');setForm({name:'',paletteIdx:free>=0?free:0});
+  };
+  const cancel=()=>{setEd(null);setForm({name:'',paletteIdx:0});};
+  const save=()=>{
+    if(!form.name.trim())return;
+    if(editing==='new') setList(l=>[...l,{id:'r'+(_rid++),name:form.name.trim(),paletteIdx:form.paletteIdx}]);
+    else setList(l=>l.map(r=>r.id===editing?{...r,name:form.name.trim(),paletteIdx:form.paletteIdx}:r));
+    cancel();
+  };
+  const del=id=>setList(l=>l.filter(r=>r.id!==id));
+
+  return(
+    <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal modal-lg">
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontSize:18,fontWeight:800,color:'#111827',display:'flex',alignItems:'center',gap:8}}>
+            <div style={{width:32,height:32,background:'#f0fdf4',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'#16a34a'}}><IconRoles/></div>
+            Manage Roles
+          </div>
+          <button className="btn btn-ghost btn-xs" onClick={onClose}>✕</button>
+        </div>
+        <div style={{marginBottom:14}}>
+          {list.map(r=>{
+            const p=PALETTE[r.paletteIdx]||PALETTE[0];
+            return(
+              <div key={r.id} className="list-row" style={{borderBottom:'1px solid #f3f4f6'}}>
+                <div style={{width:10,height:10,borderRadius:'50%',background:p.dot,flexShrink:0}}/>
+                <span className="tag" style={{background:p.bg,color:p.tx}}>{r.name}</span>
+                <div className="row-actions" style={{marginLeft:'auto',display:'flex',gap:6}}>
+                  <button className="btn btn-ghost btn-xs" onClick={()=>startEdit(r)}>✎ Edit</button>
+                  <button className="btn btn-red btn-xs" onClick={()=>del(r.id)}>✕</button>
+                </div>
+              </div>
+            );
+          })}
+          {list.length===0&&<div style={{fontSize:12,color:'#9ca3af',padding:'10px 0',textAlign:'center'}}>No roles.</div>}
+        </div>
+        {editing
+          ?(<div style={{background:'#f7f8fc',borderRadius:12,padding:16,border:'1.5px solid #e4e8f0',marginBottom:14}}>
+            <div style={{fontSize:13,fontWeight:700,color:'#374151',marginBottom:12}}>{editing==='new'?'New Role':'Edit Role'}</div>
+            <div style={{marginBottom:12}}>
+              <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Role Name *</label>
+              <input className="field" value={form.name} autoFocus onChange={e=>setForm(f=>({...f,name:e.target.value}))}
+                placeholder="e.g. QA Engineer" onKeyDown={e=>{if(e.key==='Enter')save();if(e.key==='Escape')cancel();}}/>
+            </div>
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:8}}>Color</label>
+              <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+                {PALETTE.map((p,i)=>(
+                  <div key={i} className={`color-swatch${form.paletteIdx===i?' sel':''}`}
+                    style={{background:p.bg,borderColor:form.paletteIdx===i?p.tx:'transparent'}}
+                    onClick={()=>setForm(f=>({...f,paletteIdx:i}))}>
+                    <div style={{width:9,height:9,borderRadius:'50%',background:p.dot}}/>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{display:'flex',gap:8}}>
+              <button className="btn btn-ghost btn-sm" onClick={cancel}>Cancel</button>
+              <button className="btn btn-primary btn-sm" onClick={save} style={{opacity:form.name.trim()?1:.4}}>{editing==='new'?'+ Add':'✓ Save'}</button>
+            </div>
+          </div>)
+          :(<button className="btn btn-ghost" style={{width:'100%',justifyContent:'center',border:'2px dashed #c7d2fe',color:'#6366f1',borderRadius:10,padding:'10px',marginBottom:14}} onClick={startNew}>
+            + Add New Role
+          </button>)
+        }
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onUpdate(list)}>Save Roles</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── MEMBER MODAL ─────────────────────────────────────────── */
+function MemberModal({member,roles,periods,onSave,onClose}){
+  const isNew=!member;
+  const n=periods.length;
+  const [f,setF]=useState(member
+    ?{...member,alloc:syncA(member.alloc,n)}
+    :{name:'',roleId:roles[0]?.id||'',level:'Mid',capacity:40,alloc:Array(n).fill(60)}
+  );
+  const upd=(k,v)=>setF(p=>({...p,[k]:v}));
+  const updAlloc=(i,v)=>setF(p=>{const a=[...p.alloc];a[i]=clamp(+v,0,120);return{...p,alloc:a};});
+  const valid=f.name.trim().length>0&&f.roleId;
+
+  return(
+    <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal">
+        <div style={{fontFamily:'Plus Jakarta Sans',fontSize:18,fontWeight:800,color:'#111827',marginBottom:20}}>
+          {isNew?'Add Team Member':`Edit — ${member.name}`}
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:15}}>
+          <div>
+            <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Full Name *</label>
+            <input className="field" value={f.name} onChange={e=>upd('name',e.target.value)} placeholder="e.g. Riya Shah" autoFocus/>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+            <div>
+              <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Role</label>
+              <select className="field" value={f.roleId} onChange={e=>upd('roleId',e.target.value)}>
+                {roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Level</label>
+              <select className="field" value={f.level} onChange={e=>upd('level',e.target.value)}>
+                {LEVELS.map(l=><option key={l}>{l}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'flex',justifyContent:'space-between',marginBottom:6}}>
+              Capacity per Period <strong style={{color:'#4f46e5'}}>{f.capacity}h</strong>
+            </label>
+            <input type="range" min={10} max={80} step={5} value={f.capacity} onChange={e=>upd('capacity',+e.target.value)}/>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'#9ca3af',marginTop:2}}><span>10h</span><span>80h</span></div>
+          </div>
+          <div>
+            <div style={{fontSize:12,fontWeight:700,color:'#374151',marginBottom:10}}>Allocation per Period (%)</div>
+            {periods.map((pd,i)=>{
+              const s=statusOf(f.alloc[i]||0);
+              return(
+                <div key={pd.id} style={{marginBottom:12}}>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:5}}>
+                    <span style={{fontSize:12,fontWeight:600,color:'#374151',minWidth:80}}>{pd.label}</span>
+                    <div style={{display:'flex',alignItems:'center',gap:6}}>
+                      <input type="number" min={0} max={120} step={5} value={f.alloc[i]||0}
+                        onChange={e=>updAlloc(i,e.target.value)}
+                        style={{width:62,padding:'3px 7px',fontSize:13,fontWeight:700,border:`1.5px solid ${s.tx}30`,borderRadius:7,background:s.bg,color:s.tx,textAlign:'center',fontFamily:'Inter',outline:'none'}}/>
+                      <span className="tag" style={{background:s.bg,color:s.tx,fontSize:10}}>{s.label}</span>
+                    </div>
+                  </div>
+                  <input type="range" min={0} max={120} step={5} value={f.alloc[i]||0} onChange={e=>updAlloc(i,+e.target.value)}/>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div style={{display:'flex',gap:10,marginTop:22,justifyContent:'flex-end'}}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" style={{opacity:valid?1:.4,cursor:valid?'pointer':'not-allowed'}} onClick={()=>{if(valid)onSave(f);}}>
+            {isNew?'+ Add Member':'✓ Save Changes'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── DELETE MODAL ─────────────────────────────────────────── */
+function DeleteModal({title,body,onConfirm,onClose}){
+  return(
+    <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal" style={{maxWidth:360,padding:28,textAlign:'center'}}>
+        <div style={{fontSize:40,marginBottom:10}}>🗑️</div>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontSize:17,fontWeight:800,color:'#111827',marginBottom:6}}>{title}</div>
+        <div style={{fontSize:13,color:'#6b7280',marginBottom:22}}>{body}</div>
+        <div style={{display:'flex',gap:10,justifyContent:'center'}}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-red btn-sm" style={{padding:'9px 20px'}} onClick={onConfirm}>Yes, Remove</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── PERIOD POPUP ─────────────────────────────────────────── */
+function PeriodPopup({value,periodLabel,onChange,onClose,anchorRect}){
+  const [v,setV]=useState(value);
+  const ref=useRef();
+  const s=statusOf(v);
+  const pos=useMemo(()=>{
+    if(!anchorRect) return{top:100,left:100};
+    return{
+      top:anchorRect.bottom+window.scrollY+6,
+      left:Math.min(Math.max(8,anchorRect.left+window.scrollX-10),window.innerWidth-250),
+    };
+  },[anchorRect]);
+  useEffect(()=>{
+    const h=e=>{if(ref.current&&!ref.current.contains(e.target))onClose();};
+    setTimeout(()=>document.addEventListener('mousedown',h),0);
+    return()=>document.removeEventListener('mousedown',h);
+  },[]);
+  const commit=val=>{setV(val);onChange(val);};
+  return(
+    <div ref={ref} className="inline-popup" style={{top:pos.top,left:pos.left}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+        <span style={{fontSize:11,fontWeight:700,color:'#6b7280'}}>{periodLabel}</span>
+        <button className="btn btn-ghost btn-xs" onClick={onClose}>✕</button>
+      </div>
+      <div style={{textAlign:'center',marginBottom:10}}>
+        <div style={{fontSize:40,fontWeight:800,fontFamily:'Plus Jakarta Sans',color:s.tx,lineHeight:1}}>{v}%</div>
+        <span className="tag" style={{background:s.bg,color:s.tx,fontSize:10,marginTop:4,display:'inline-flex'}}>{s.label}</span>
+      </div>
+      <input type="range" min={0} max={120} step={5} value={v} onChange={e=>commit(+e.target.value)} style={{marginBottom:8}}/>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'#9ca3af',marginBottom:10}}>
+        <span>0%</span><span>60%</span><span>90%</span><span>120%</span>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:4}}>
+        {[25,50,75,100].map(q=>(
+          <button key={q} className="btn btn-ghost btn-xs"
+            style={{justifyContent:'center',background:v===q?'#eef2ff':'#f7f8fc',color:v===q?'#4f46e5':'#6b7280',borderColor:v===q?'#c7d2fe':'#e4e8f0'}}
+            onClick={()=>commit(q)}>{q}%</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─── MEMBER CARD ──────────────────────────────────────────── */
+function MemberCard({member,roles,periods,colorIdx,ghostMap,onEdit,onDelete,onAllocChange}){
+  const [openIdx,setOpenIdx]=useState(null);
+  const [anchorRect,setAnchor]=useState(null);
+  const btnRefs=useRef([]);
+
+  const role=roles.find(r=>r.id===member.roleId)||{name:'Unknown',paletteIdx:9};
+  const p=PALETTE[role.paletteIdx]||PALETTE[0];
+  const av=PALETTE[colorIdx%PALETTE.length];
+  const alloc=syncA(member.alloc,periods.length);
+  const avgA=mean(alloc);
+  const st=statusOf(avgA);
+
+  const openPopup=i=>{
+    const rect=btnRefs.current[i]?.getBoundingClientRect();
+    setAnchor(rect||null);
+    setOpenIdx(i);
+  };
+  const closePopup=()=>setOpenIdx(null);
+  const handleChange=(i,val)=>{
+    const a=syncA(member.alloc,periods.length);
+    a[i]=clamp(val,0,120);
+    onAllocChange(member.id,a);
+  };
+  const cols=Math.min(periods.length,6);
+
+  return(
+    <div className="card fadein" style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:12,position:'relative'}}>
+      {openIdx!==null&&(
+        <PeriodPopup value={alloc[openIdx]||0} periodLabel={periods[openIdx]?.label||''}
+          anchorRect={anchorRect} onChange={val=>handleChange(openIdx,val)} onClose={closePopup}/>
+      )}
+      <div style={{display:'flex',alignItems:'flex-start',gap:12}}>
+        <div className="avatar" style={{background:av.bg,color:av.tx}}>{inits(member.name)}</div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:14,fontWeight:700,color:'#111827',fontFamily:'Plus Jakarta Sans'}}>{member.name}</div>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginTop:3,flexWrap:'wrap'}}>
+            <span className="tag" style={{background:p.bg,color:p.tx}}>{role.name}</span>
+            <span style={{fontSize:11,color:'#9ca3af'}}>{member.level}</span>
+            <span style={{fontSize:11,color:'#d1d5db'}}>·</span>
+            <span style={{fontSize:11,color:'#9ca3af'}}>{member.capacity}h/period</span>
+          </div>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:7,flexShrink:0}}>
+          <span className="tag" style={{background:st.bg,color:st.tx}}>{st.label}</span>
+          <span style={{fontSize:13,fontWeight:800,color:st.tx,fontFamily:'Plus Jakarta Sans'}}>{avgA}%</span>
+        </div>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:`repeat(${cols},1fr)`,gap:10}}>
+        {periods.map((pd,i)=>{
+          const pct=alloc[i]||0;
+          const ghost=ghostMap?.[member.id]?.[i]??0;
+          const proj=pct+ghost;
+          const bs=statusOf(pct);
+          const isOpen=openIdx===i;
+          return(
+            <div key={pd.id}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+                <span style={{fontSize:10,color:'#9ca3af',fontWeight:500,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:56}}>{pd.label}</span>
+                <div style={{display:'flex',alignItems:'center',gap:2}}>
+                  {ghost>0&&<span style={{fontSize:9,color:'#d97706',fontWeight:700}}>{Math.min(200,proj)}%↑</span>}
+                  <button ref={el=>btnRefs.current[i]=el}
+                    onClick={()=>isOpen?closePopup():openPopup(i)}
+                    style={{fontSize:11,fontWeight:700,color:isOpen?'#4f46e5':bs.tx,background:isOpen?'#eef2ff':bs.bg,border:`1.5px solid ${isOpen?'#c7d2fe':bs.tx+'30'}`,borderRadius:6,padding:'2px 6px',cursor:'pointer',fontFamily:'Inter',transition:'all .12s'}}>
+                    {pct}%
+                  </button>
+                </div>
+              </div>
+              <div className="bar-track" onClick={()=>isOpen?closePopup():openPopup(i)}
+                style={{outline:isOpen?'2px solid #818cf8':'none',outlineOffset:2}}>
+                <div className="bar-fill" style={{width:`${Math.min(100,pct)}%`,background:bs.bar}}/>
+                {ghost>0&&<div className="ghost-bar" style={{left:`${Math.min(100,pct)}%`,width:`${Math.min(100-pct,ghost)}%`}}/>}
+              </div>
+              {proj>100&&ghost>0&&<div style={{fontSize:9,color:'#ef4444',fontWeight:600,marginTop:1}}>+{Math.round(proj-100)}% over</div>}
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{display:'flex',alignItems:'center',gap:12,paddingTop:8,borderTop:'1px solid #f3f4f6'}}>
+        <span style={{fontSize:11,color:'#9ca3af'}}>Avg: <strong style={{color:st.tx}}>{avgA}%</strong></span>
+        <span style={{fontSize:11,color:'#9ca3af'}}>Free: <strong style={{color:'#374151'}}>~{Math.max(0,Math.round((100-avgA)/100*member.capacity))}h/period</strong></span>
+        <div style={{marginLeft:'auto',display:'flex',gap:6}}>
+          <button className="btn btn-ghost btn-sm" onClick={onEdit}>✎ Edit</button>
+          <button className="btn btn-red btn-sm" onClick={onDelete}>✕ Remove</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MAIN APP
+═══════════════════════════════════════════════════════════ */
+function App(){
+  // ── load from localStorage ──
+  const saved=loadState();
+
+  const [periods,setPeriods]=useState(()=>saved?.periods||DEF_PERIODS);
+  const [roles,  setRoles  ]=useState(()=>saved?.roles  ||DEF_ROLES);
+  const [team,   setTeam   ]=useState(()=>saved?.team   ||DEF_TEAM);
+  const [sim,    setSim    ]=useState(()=>saved?.sim||{
+    active:false,name:'New Project',hours:120,weeks:2,
+    targetMode:'role',   // 'role' | 'person'
+    targetRole:'All',
+    selectedPersonIds:[], // for person mode
+    selectMode:'multi',  // 'single' | 'multi'
+  });
+
+  const [filterRole,setFilter]=useState('All');
+  const [modal,setModal]=useState(null);
+  const [screenshot,setShot]=useState(false);
+  const [toast,setToast]=useState(null);
+  const toastTimer=useRef(null);
+
+  // ── auto-save to localStorage whenever state changes ──
+  useEffect(()=>{
+    const state={periods,roles,team,sim};
+    saveState(state);
+    showToast('Changes saved');
+  },[periods,roles,team,sim]);
+
+  const showToast=msg=>{
+    clearTimeout(toastTimer.current);
+    setToast(msg);
+    toastTimer.current=setTimeout(()=>setToast(null),1800);
+  };
+
+  // ── derived ──
+  const roleMap=useMemo(()=>Object.fromEntries(roles.map(r=>[r.id,r])),[roles]);
+  const shown=filterRole==='All'?team:team.filter(m=>m.roleId===filterRole);
+  const allAlloc=team.flatMap(m=>syncA(m.alloc,periods.length));
+  const avgUtil=allAlloc.length?mean(allAlloc):0;
+  const burnouts=team.filter(m=>syncA(m.alloc,periods.length).some(v=>v>90)).length;
+  const burnoutMembers=team.filter(m=>syncA(m.alloc,periods.length).some(v=>v>90));
+  const freeHrs=team.reduce((s,m)=>s+Math.max(0,Math.round((100-mean(syncA(m.alloc,periods.length)))/100*m.capacity*periods.length)),0);
+
+  // ── ghost map ──
+  const ghostMap=useMemo(()=>{
+    if(!sim.active) return {};
+    let targets=[];
+    if(sim.targetMode==='person'){
+      targets=team.filter(m=>sim.selectedPersonIds.includes(m.id));
+    } else {
+      targets=sim.targetRole==='All'?team:team.filter(m=>m.roleId===sim.targetRole);
+    }
+    if(!targets.length) return {};
+    const map={};
+    targets.forEach(m=>{
+      map[m.id]={};
+      const weeks=Math.min(sim.weeks,periods.length);
+      for(let w=0;w<weeks;w++)
+        map[m.id][w]=Math.round((sim.hours/(targets.length*weeks*m.capacity))*100);
+    });
+    return map;
+  },[sim,team,periods]);
+
+  const impacted=useMemo(()=>{
+    if(!sim.active) return [];
+    return team.filter(m=>{
+      const g=ghostMap[m.id];if(!g) return false;
+      const a=syncA(m.alloc,periods.length);
+      return Object.entries(g).some(([wi,add])=>{const base=a[+wi]||0;return base+add>90&&base<=90;});
+    });
+  },[ghostMap,sim.active,team,periods]);
+
+  const conf=Math.max(15,Math.round(100-burnouts*8-(sim.active?12:0)-impacted.length*7));
+  const confColor=conf>75?'#16a34a':conf>50?'#d97706':'#dc2626';
+  const decision=impacted.length===0
+    ?{label:'✓ Safe to Sign',   tx:'#16a34a',bg:'#f0fdf4',bd:'#bbf7d0'}
+    :impacted.length<=2
+    ?{label:'⚠ Negotiate Scope',tx:'#d97706',bg:'#fffbeb',bd:'#fde68a'}
+    :{label:'✕ Decline / Defer',tx:'#dc2626',bg:'#fff1f2',bd:'#fecaca'};
+
+  // ── handlers ──
+  const handlePeriodsUpdate=newP=>{
+    setPeriods(newP);
+    setTeam(t=>t.map(m=>({...m,alloc:syncA(m.alloc,newP.length)})));
+    setModal(null);
+  };
+  const handleRolesUpdate=newR=>{
+    setRoles(newR);
+    const valid=new Set(newR.map(r=>r.id));
+    const fallback=newR[0]?.id||'';
+    setTeam(t=>t.map(m=>valid.has(m.roleId)?m:{...m,roleId:fallback}));
+    if(filterRole!=='All'&&!newR.find(r=>r.id===filterRole)) setFilter('All');
+    setModal(null);
+  };
+  const handleSaveMember=f=>{
+    const norm={...f,alloc:syncA(f.alloc,periods.length)};
+    if(norm.id) setTeam(t=>t.map(m=>m.id===norm.id?norm:m));
+    else setTeam(t=>[...t,{...norm,id:_mid++}]);
+    setModal(null);
+  };
+  const handleDeleteMember=id=>{setTeam(t=>t.filter(m=>m.id!==id));setModal(null);};
+  const handleAllocChange=(id,a)=>setTeam(t=>t.map(m=>m.id===id?{...m,alloc:a}:m));
+
+  const updSim=patch=>setSim(s=>({...s,...patch}));
+
+  const togglePerson=id=>{
+    if(sim.selectMode==='single'){
+      updSim({selectedPersonIds:[id]});
+    } else {
+      const cur=sim.selectedPersonIds;
+      updSim({selectedPersonIds:cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]});
+    }
+  };
+
+  const simWeeksCapped=Math.min(sim.weeks,periods.length);
+
+  // Sim targets label
+  const simTargetLabel=useMemo(()=>{
+    if(sim.targetMode==='person'){
+      if(!sim.selectedPersonIds.length) return 'None selected';
+      if(sim.selectedPersonIds.length===1){
+        const m=team.find(x=>x.id===sim.selectedPersonIds[0]);
+        return m?m.name:'1 person';
+      }
+      return `${sim.selectedPersonIds.length} people`;
+    }
+    return sim.targetRole==='All'?'All Roles':roleMap[sim.targetRole]?.name||'—';
+  },[sim,team,roleMap]);
+
+  return(
+    <div className={screenshot?'screenshot':''} style={{minHeight:'100vh',background:'#f0f2f8'}}>
+      {toast&&<Toast msg={<><span className="save-dot"/>Auto-saved</>}/>}
+
+      {/* MODALS */}
+      {modal?.type==='periods'&&<PeriodManagerModal periods={periods} onUpdate={handlePeriodsUpdate} onClose={()=>setModal(null)}/>}
+      {modal?.type==='roles'  &&<RoleManagerModal   roles={roles}    onUpdate={handleRolesUpdate}  onClose={()=>setModal(null)}/>}
+      {modal?.type==='add'    &&<MemberModal member={null}         roles={roles} periods={periods} onSave={handleSaveMember} onClose={()=>setModal(null)}/>}
+      {modal?.type==='edit'   &&<MemberModal member={modal.member} roles={roles} periods={periods} onSave={handleSaveMember} onClose={()=>setModal(null)}/>}
+      {modal?.type==='delM'   &&<DeleteModal title="Remove Member?" body={<>Remove <strong>{modal.member.name}</strong> from the dashboard?</>} onConfirm={()=>handleDeleteMember(modal.member.id)} onClose={()=>setModal(null)}/>}
+
+      {/* HEADER */}
+      <div style={{background:'#fff',borderBottom:'1px solid #e4e8f0',padding:'0 24px',position:'sticky',top:0,zIndex:100,boxShadow:'0 1px 8px rgba(0,0,0,.05)'}}>
+        <div style={{maxWidth:1360,margin:'0 auto',display:'flex',alignItems:'center',height:60,gap:10,flexWrap:'wrap'}}>
+          <div style={{display:'flex',alignItems:'center',gap:10,flexShrink:0}}>
+            <div style={{width:36,height:36,borderRadius:10,background:'linear-gradient(135deg,#4f46e5,#7c3aed)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,fontWeight:800,color:'#fff',fontFamily:'Plus Jakarta Sans',boxShadow:'0 4px 12px rgba(79,70,229,.3)'}}>T</div>
+            <div>
+              <div style={{fontSize:14,fontWeight:800,color:'#111827',fontFamily:'Plus Jakarta Sans',lineHeight:1.1}}>Tatvamasi Labs</div>
+              <div style={{fontSize:10,color:'#9ca3af'}}>Operations Intelligence</div>
+            </div>
+          </div>
+          <div style={{width:1,height:24,background:'#e4e8f0',flexShrink:0}}/>
+          <div style={{fontSize:13,fontWeight:600,color:'#374151',flexShrink:0}}>Resource Dashboard</div>
+
+          {/* period pill */}
+          <div className="hide" style={{display:'flex',alignItems:'center',gap:5,background:'#f4f6fb',borderRadius:8,padding:'4px 10px 4px 8px',border:'1px solid #e4e8f0',flexShrink:0}}>
+            <div style={{color:'#6366f1',display:'flex',alignItems:'center'}}><IconPeriods/></div>
+            <span style={{fontSize:11,fontWeight:600,color:'#4f46e5'}}>{periods.length} {periods.length===1?'period':'periods'}</span>
+            {periods.length>0&&<span style={{fontSize:11,color:'#c9cdd8'}}>·</span>}
+            {periods.length>0&&<span style={{fontSize:11,color:'#9ca3af',maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{periods[0]?.label}{periods.length>1?` – ${periods[periods.length-1]?.label}`:''}</span>}
+          </div>
+
+          <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:5}}>
+              <div className="pulse" style={{width:7,height:7,borderRadius:'50%',background:'#22c55e',flexShrink:0}}/>
+              <span style={{fontSize:11,color:'#16a34a',fontWeight:600}}>Live</span>
+            </div>
+            <button className="btn btn-ghost btn-sm hide" onClick={()=>setShot(s=>!s)}>
+              {screenshot?'Exit Presentation':'⊡ Present'}
+            </button>
+            <button className="btn btn-ghost btn-sm hide"
+              style={{color:'#4f46e5',borderColor:'#c7d2fe',gap:6}}
+              onClick={()=>setModal({type:'periods'})}>
+              <IconPeriods/> Periods
+            </button>
+            <button className="btn btn-ghost btn-sm hide"
+              style={{color:'#16a34a',borderColor:'#bbf7d0',gap:6}}
+              onClick={()=>setModal({type:'roles'})}>
+              <IconRoles/> Roles
+            </button>
+            <button className="btn btn-primary hide" onClick={()=>setModal({type:'add'})}>
+              <IconPlus/> Add Member
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style={{maxWidth:1360,margin:'0 auto',padding:'20px 24px',display:'flex',flexDirection:'column',gap:16}}>
+
+        {/* STAT CARDS */}
+        <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:12}}>
+          {[
+            {label:'Team Members',        val:team.length,   sub:'Active this sprint',    color:'#4f46e5'},
+            {label:'Avg Utilization',     val:`${avgUtil}%`, sub:`Across ${periods.length} period${periods.length!==1?'s':''}`,color:avgUtil>90?'#dc2626':avgUtil>=60?'#16a34a':'#6b7280'},
+            {label:'Burnout Risks',       val:burnouts,      sub:burnouts>0?`${burnouts} member${burnouts>1?'s':''} exceed 90%`:'All clear — no overloads',color:burnouts>0?'#dc2626':'#16a34a'},
+            {label:'Available Buffer',    val:`${freeHrs}h`, sub:'Total free hours',      color:'#4f46e5'},
+            {label:'Forecast Confidence', val:`${conf}%`,    sub:conf>75?'High confidence':conf>50?'Moderate risk':'Critical',color:confColor},
+          ].map(s=>(
+            <div key={s.label} className="card-sm" style={{padding:'14px 16px'}}>
+              <div style={{fontSize:11,color:'#9ca3af',fontWeight:500,marginBottom:3}}>{s.label}</div>
+              <div style={{fontSize:25,fontWeight:800,color:s.color,fontFamily:'Plus Jakarta Sans',lineHeight:1.15}}>{s.val}</div>
+              <div style={{fontSize:11,color:burnouts>0&&s.label==='Burnout Risks'?'#fca5a5':'#9ca3af',marginTop:2}}>{s.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* BURNOUT BANNER */}
+        {burnouts>0&&(
+          <div style={{background:'#fff1f2',border:'1.5px solid #fecaca',borderRadius:12,padding:'11px 16px',display:'flex',alignItems:'flex-start',gap:10}} className="fadein">
+            <span style={{fontSize:18,lineHeight:1,flexShrink:0}}>🔥</span>
+            <div>
+              <div style={{fontSize:13,fontWeight:700,color:'#dc2626',marginBottom:2}}>{burnouts} member{burnouts>1?'s are':' is'} at Burnout Risk</div>
+              <div style={{fontSize:12,color:'#f87171'}}>{burnoutMembers.map(m=>m.name).join(' · ')} — one or more periods exceed 90% capacity</div>
+            </div>
+          </div>
+        )}
+
+        {/* MAIN LAYOUT */}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 344px',gap:16,alignItems:'start'}}>
+
+          {/* LEFT */}
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            {/* toolbar */}
+            <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+              <div style={{display:'flex',gap:3,background:'#e8ebf4',borderRadius:10,padding:3,flexWrap:'wrap'}}>
+                <button className={`tab${filterRole==='All'?' on':''}`} onClick={()=>setFilter('All')}>All</button>
+                {roles.map(r=>(
+                  <button key={r.id} className={`tab${filterRole===r.id?' on':''}`} onClick={()=>setFilter(r.id)}>{r.name}</button>
+                ))}
+              </div>
+              <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
+                {[
+                  {c:'#94a3b8',l:'Under-utilized (<60%)'},
+                  {c:'#22c55e',l:'Optimized (60–90%)'},
+                  {c:'#ef4444',l:'Burnout (>90%)'},
+                  ...(sim.active?[{c:'#f59e0b',l:'Simulated',d:true}]:[]),
+                ].map(x=>(
+                  <div key={x.l} style={{display:'flex',alignItems:'center',gap:4}}>
+                    <div style={{width:20,height:6,borderRadius:3,background:x.d?`repeating-linear-gradient(45deg,${x.c}60 0,${x.c}60 3px,transparent 3px,transparent 6px)`:`${x.c}bb`,...(x.d?{border:`1px solid ${x.c}`}:{})}}/>
+                    <span style={{fontSize:11,color:'#6b7280'}}>{x.l}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* cards */}
+            {shown.length===0
+              ?(<div className="card" style={{padding:40,textAlign:'center'}}>
+                <div style={{fontSize:36,marginBottom:8}}>👥</div>
+                <div style={{fontSize:14,fontWeight:600,color:'#374151',marginBottom:4}}>No members here</div>
+                <button className="btn btn-primary hide" style={{marginTop:8}} onClick={()=>setModal({type:'add'})}><IconPlus/> Add Member</button>
+              </div>)
+              :shown.map((m,i)=>(
+                <MemberCard key={m.id} member={m} roles={roles} periods={periods}
+                  colorIdx={team.indexOf(m)} ghostMap={ghostMap}
+                  onEdit={()=>setModal({type:'edit',member:m})}
+                  onDelete={()=>setModal({type:'delM',member:m})}
+                  onAllocChange={handleAllocChange}/>
+              ))
+            }
+
+            <button className="btn btn-ghost hide"
+              style={{border:'2px dashed #c7d2fe',color:'#6366f1',borderRadius:14,padding:'13px',justifyContent:'center',fontSize:13,fontWeight:600}}
+              onClick={()=>setModal({type:'add'})}>
+              <IconPlus/> Add Team Member
+            </button>
+          </div>
+
+          {/* RIGHT */}
+          <div style={{display:'flex',flexDirection:'column',gap:14,position:'sticky',top:78}}>
+
+            {/* ── SIMULATOR ── */}
+            <div className="card hide" style={{padding:18}}>
+              <div style={{fontFamily:'Plus Jakarta Sans',fontSize:15,fontWeight:800,color:'#111827',marginBottom:1}}>What-If Simulator</div>
+              <div style={{fontSize:11,color:'#9ca3af',marginBottom:14}}>Model a potential project's impact on the team</div>
+
+              <div style={{display:'flex',flexDirection:'column',gap:13}}>
+                {/* project name */}
+                <div>
+                  <label style={{fontSize:11,fontWeight:600,color:'#374151',display:'block',marginBottom:4}}>Project Name</label>
+                  <input className="field" style={{fontSize:12}} value={sim.name}
+                    onChange={e=>updSim({name:e.target.value})} placeholder="e.g. ERP Migration"/>
+                </div>
+
+                {/* hours */}
+                <div>
+                  <label style={{fontSize:11,fontWeight:600,color:'#374151',display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                    Total Hours <strong style={{color:'#4f46e5'}}>{sim.hours}h</strong>
+                  </label>
+                  <input type="range" min={20} max={600} step={10} value={sim.hours} onChange={e=>updSim({hours:+e.target.value})}/>
+                  <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'#9ca3af',marginTop:1}}><span>20h</span><span>600h</span></div>
+                </div>
+
+                {/* periods spread */}
+                <div>
+                  <label style={{fontSize:11,fontWeight:600,color:'#374151',display:'flex',justifyContent:'space-between',marginBottom:5}}>
+                    Spread over <strong style={{color:'#4f46e5'}}>{simWeeksCapped} period{simWeeksCapped!==1?'s':''}</strong>
+                  </label>
+                  <div style={{display:'grid',gridTemplateColumns:`repeat(${Math.min(periods.length,6)},1fr)`,gap:4}}>
+                    {periods.slice(0,6).map((pd,i)=>(
+                      <button key={pd.id} onClick={()=>updSim({weeks:i+1})}
+                        style={{padding:'6px 2px',borderRadius:7,border:`1.5px solid ${simWeeksCapped>=i+1?'#4f46e5':'#e4e8f0'}`,background:simWeeksCapped>=i+1?'#eef2ff':'#f7f8fc',color:simWeeksCapped>=i+1?'#4f46e5':'#9ca3af',fontSize:10,fontWeight:700,cursor:'pointer',fontFamily:'Plus Jakarta Sans',transition:'all .12s',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}
+                        title={pd.label}>{i+1}</button>
+                    ))}
+                  </div>
+                  {periods.length>6&&<div style={{fontSize:10,color:'#9ca3af',marginTop:3}}>Showing first 6 of {periods.length}</div>}
+                </div>
+
+                {/* ── ASSIGN TO ── */}
+                <div>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:7}}>
+                    <label style={{fontSize:11,fontWeight:600,color:'#374151'}}>Assign To</label>
+                    {/* mode toggle */}
+                    <div className="mode-pill">
+                      <button className={`mode-btn${sim.targetMode==='role'?' on':''}`} onClick={()=>updSim({targetMode:'role'})}>By Role</button>
+                      <button className={`mode-btn${sim.targetMode==='person'?' on':''}`} onClick={()=>updSim({targetMode:'person',selectedPersonIds:[]})}>By Person</button>
+                    </div>
+                  </div>
+
+                  {/* Role mode */}
+                  {sim.targetMode==='role'&&(
+                    <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
+                      <button onClick={()=>updSim({targetRole:'All'})}
+                        style={{padding:'5px 10px',borderRadius:20,border:`1.5px solid ${sim.targetRole==='All'?'#4f46e5':'#e4e8f0'}`,background:sim.targetRole==='All'?'#eef2ff':'#fff',color:sim.targetRole==='All'?'#4f46e5':'#6b7280',fontSize:11,fontWeight:600,cursor:'pointer',fontFamily:'Inter',transition:'all .12s'}}>
+                        All Roles
+                      </button>
+                      {roles.map(r=>(
+                        <button key={r.id} onClick={()=>updSim({targetRole:r.id})}
+                          style={{padding:'5px 10px',borderRadius:20,border:`1.5px solid ${sim.targetRole===r.id?'#4f46e5':'#e4e8f0'}`,background:sim.targetRole===r.id?'#eef2ff':'#fff',color:sim.targetRole===r.id?'#4f46e5':'#6b7280',fontSize:11,fontWeight:600,cursor:'pointer',fontFamily:'Inter',transition:'all .12s'}}>
+                          {r.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Person mode */}
+                  {sim.targetMode==='person'&&(
+                    <div>
+                      {/* single / multi toggle */}
+                      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+                        <span style={{fontSize:11,color:'#9ca3af'}}>
+                          {sim.selectedPersonIds.length===0?'Select people below':
+                           sim.selectMode==='single'?`1 person selected`:
+                           `${sim.selectedPersonIds.length} selected`}
+                        </span>
+                        <div style={{display:'flex',gap:4}}>
+                          <button className={`mode-btn${sim.selectMode==='single'?' on':''}`}
+                            style={{fontSize:10,padding:'3px 8px',borderRadius:6,border:'none',background:sim.selectMode==='single'?'#eef2ff':'transparent',color:sim.selectMode==='single'?'#4f46e5':'#9ca3af',cursor:'pointer',fontFamily:'Inter',fontWeight:600}}
+                            onClick={()=>updSim({selectMode:'single',selectedPersonIds:sim.selectedPersonIds.slice(0,1)})}>Single</button>
+                          <button className={`mode-btn${sim.selectMode==='multi'?' on':''}`}
+                            style={{fontSize:10,padding:'3px 8px',borderRadius:6,border:'none',background:sim.selectMode==='multi'?'#eef2ff':'transparent',color:sim.selectMode==='multi'?'#4f46e5':'#9ca3af',cursor:'pointer',fontFamily:'Inter',fontWeight:600}}
+                            onClick={()=>updSim({selectMode:'multi'})}>Multi</button>
+                          {sim.selectedPersonIds.length>0&&(
+                            <button style={{fontSize:10,padding:'3px 8px',borderRadius:6,border:'none',background:'transparent',color:'#9ca3af',cursor:'pointer',fontFamily:'Inter'}}
+                              onClick={()=>updSim({selectedPersonIds:[]})}>Clear</button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* person chips grouped by role */}
+                      <div style={{maxHeight:180,overflowY:'auto',display:'flex',flexDirection:'column',gap:8}}>
+                        {roles.filter(r=>team.some(m=>m.roleId===r.id)).map(r=>{
+                          const members=team.filter(m=>m.roleId===r.id);
+                          const p=PALETTE[r.paletteIdx]||PALETTE[0];
+                          return(
+                            <div key={r.id}>
+                              <div style={{fontSize:10,fontWeight:700,color:'#9ca3af',letterSpacing:'.06em',marginBottom:4}}>{r.name.toUpperCase()}</div>
+                              <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
+                                {members.map((m,mi)=>{
+                                  const av=PALETTE[team.indexOf(m)%PALETTE.length];
+                                  const isSel=sim.selectedPersonIds.includes(m.id);
+                                  return(
+                                    <button key={m.id} className={`person-chip${isSel?' selected':''}`}
+                                      onClick={()=>togglePerson(m.id)}>
+                                      <div className="avatar-sm" style={{background:av.bg,color:av.tx}}>{inits(m.name)}</div>
+                                      <span>{m.name}</span>
+                                      {isSel&&<span className="chip-check" style={{color:'#4f46e5',opacity:1}}><IconCheck/></span>}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* run button */}
+                <button onClick={()=>updSim({active:!sim.active})}
+                  style={{padding:'11px',borderRadius:10,background:sim.active?'#fff1f2':'linear-gradient(135deg,#4f46e5,#7c3aed)',color:sim.active?'#ef4444':'#fff',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'Plus Jakarta Sans',border:sim.active?'1.5px solid #fecaca':'none',boxShadow:sim.active?'none':'0 4px 12px rgba(79,70,229,.25)',transition:'all .2s',marginTop:2}}>
+                  {sim.active?'✕  Clear Simulation':'▶  Run Impact Analysis'}
+                </button>
+              </div>
+            </div>
+
+            {/* ── DECISION ── */}
+            {sim.active&&(
+              <div className="card fadein" style={{padding:18}}>
+                <div style={{fontSize:10,fontWeight:700,color:'#9ca3af',letterSpacing:'.07em',marginBottom:10}}>CEO DECISION SIGNAL</div>
+                <div style={{padding:'14px',borderRadius:12,background:decision.bg,border:`1.5px solid ${decision.bd}`,textAlign:'center',marginBottom:12}}>
+                  <div style={{fontSize:17,fontWeight:800,color:decision.tx,fontFamily:'Plus Jakarta Sans'}}>{decision.label}</div>
+                  <div style={{fontSize:11,color:decision.tx,opacity:.75,marginTop:2}}>{impacted.length} member{impacted.length!==1?'s':''} exceed 90%</div>
+                </div>
+                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,marginBottom:impacted.length?12:0}}>
+                  {[
+                    {k:'Project', v:sim.name},
+                    {k:'Hours',   v:`${sim.hours}h`},
+                    {k:'Periods', v:`${simWeeksCapped}`},
+                    {k:'Assigned to',v:simTargetLabel},
+                  ].map(x=>(
+                    <div key={x.k} style={{background:'#f7f8fc',borderRadius:8,padding:'7px 10px'}}>
+                      <div style={{fontSize:10,color:'#9ca3af',marginBottom:1}}>{x.k}</div>
+                      <div style={{fontSize:12,fontWeight:700,color:'#374151',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{x.v}</div>
+                    </div>
+                  ))}
+                </div>
+                {impacted.length>0&&(
+                  <div>
+                    <div style={{fontSize:11,fontWeight:700,color:'#dc2626',marginBottom:5}}>⚠ Members at Risk</div>
+                    {impacted.map(m=>(
+                      <div key={m.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 10px',background:'#fff1f2',borderRadius:8,marginBottom:4}}>
+                        <span style={{fontSize:12,fontWeight:600,color:'#dc2626'}}>{m.name}</span>
+                        <span style={{fontSize:10,color:'#f87171'}}>{roleMap[m.roleId]?.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── ROLE BREAKDOWN ── */}
+            <div className="card" style={{padding:18}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+                <div style={{fontSize:10,fontWeight:700,color:'#9ca3af',letterSpacing:'.07em'}}>CAPACITY BY ROLE</div>
+                <button className="btn btn-ghost btn-xs hide" onClick={()=>setModal({type:'roles'})}>⚙ Edit</button>
+              </div>
+              {roles.filter(r=>team.some(m=>m.roleId===r.id)).map(role=>{
+                const members=team.filter(m=>m.roleId===role.id);
+                const util=mean(members.flatMap(m=>syncA(m.alloc,periods.length)));
+                const s=statusOf(util);
+                const p=PALETTE[role.paletteIdx]||PALETTE[0];
+                return(
+                  <div key={role.id} style={{marginBottom:12}}>
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+                      <div style={{display:'flex',alignItems:'center',gap:6}}>
+                        <div style={{width:8,height:8,borderRadius:'50%',background:p.dot}}/>
+                        <span style={{fontSize:12,fontWeight:600,color:'#374151'}}>{role.name}</span>
+                      </div>
+                      <span style={{fontSize:12,fontWeight:700,color:s.tx}}>{util}%</span>
+                    </div>
+                    <div className="bar-track" style={{height:7,cursor:'default'}}>
+                      <div className="bar-fill" style={{width:`${Math.min(100,util)}%`,background:s.bar}}/>
+                    </div>
+                    <div style={{fontSize:10,color:'#9ca3af',marginTop:2}}>{members.length} member{members.length!==1?'s':''}</div>
+                  </div>
+                );
+              })}
+              {!roles.some(r=>team.some(m=>m.roleId===r.id))&&(
+                <div style={{fontSize:12,color:'#9ca3af',textAlign:'center',padding:'6px 0'}}>Add team members to see breakdown.</div>
+              )}
+            </div>
+
+          </div>
+        </div>
+
+        <div style={{textAlign:'center',fontSize:11,color:'#c9cdd8',paddingBottom:6}}>
+          Tatvamasi Labs · Resource Velocity Dashboard · © 2025 · Data auto-saved to your browser
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
